@@ -1,0 +1,304 @@
+{
+  "server": {
+    "port": 8765
+  },
+  "status_json_path": null,
+  "ed_bindings_path": null,
+  "grid": {
+    "rows": 12,
+    "cols": 10
+  },
+  "controls": [
+    {
+      "id": "throttle",
+      "type": "axis",
+      "label": "Throttle",
+      "vjoy_axis": "X",
+      "grid_row": 1,
+      "grid_col": 1,
+      "grid_row_span": 12,
+      "grid_col_span": 2
+    },
+    {
+      "id": "flight_assist",
+      "type": "toggle",
+      "label": "Flight Assist",
+      "vjoy_button": 1,
+      "feedback": "flight_assist_off",
+      "invert_feedback": true,
+      "grid_row": 1,
+      "grid_col": 3,
+      "grid_row_span": 3,
+      "grid_col_span": 2
+    },
+    {
+      "id": "hardpoints",
+      "type": "toggle",
+      "label": "Hardpoints",
+      "vjoy_button": 2,
+      "feedback": "hardpoints_deployed",
+      "grid_row": 1,
+      "grid_col": 5,
+      "grid_row_span": 3,
+      "grid_col_span": 2
+    },
+    {
+      "id": "cargo_scoop",
+      "type": "toggle",
+      "label": "Cargo Scoop",
+      "vjoy_button": 3,
+      "feedback": "cargo_scoop_deployed",
+      "grid_row": 1,
+      "grid_col": 7,
+      "grid_row_span": 3,
+      "grid_col_span": 2
+    },
+    {
+      "id": "landing_gear",
+      "type": "toggle",
+      "label": "Landing Gear",
+      "vjoy_button": 4,
+      "feedback": "landing_gear_down",
+      "grid_row": 4,
+      "grid_col": 3,
+      "grid_row_span": 3,
+      "grid_col_span": 2
+    },
+    {
+      "id": "lights",
+      "type": "toggle",
+      "label": "Lights",
+      "vjoy_button": 5,
+      "feedback": "lights_on",
+      "grid_row": 4,
+      "grid_col": 5,
+      "grid_row_span": 3,
+      "grid_col_span": 2
+    },
+    {
+      "id": "silent_running",
+      "type": "toggle",
+      "label": "Silent Running",
+      "vjoy_button": 6,
+      "feedback": "silent_running",
+      "grid_row": 4,
+      "grid_col": 7,
+      "grid_row_span": 3,
+      "grid_col_span": 2
+    },
+    {
+      "id": "night_vision",
+      "type": "toggle",
+      "label": "Night Vision",
+      "vjoy_button": 7,
+      "feedback": "night_vision",
+      "grid_row": 7,
+      "grid_col": 3,
+      "grid_row_span": 3,
+      "grid_col_span": 2
+    },
+    {
+      "id": "galaxy_map",
+      "type": "toggle",
+      "label": "Galaxy Map",
+      "vjoy_button": 8,
+      "feedback": "map_open",
+      "grid_row": 7,
+      "grid_col": 5,
+      "grid_row_span": 3,
+      "grid_col_span": 2
+    },
+    {
+      "id": "srv_handbrake",
+      "type": "toggle",
+      "label": "SRV Handbrake",
+      "vjoy_button": 9,
+      "feedback": "srv_handbrake",
+      "grid_row": 7,
+      "grid_col": 7,
+      "grid_row_span": 3,
+      "grid_col_span": 2
+    },
+    {
+      "id": "thrust_up",
+      "type": "momentary",
+      "label": "Up",
+      "vjoy_button": 10,
+      "grid_row": 10,
+      "grid_col": 9,
+      "grid_row_span": 1,
+      "grid_col_span": 2
+    },
+    {
+      "id": "thrust_left",
+      "type": "momentary",
+      "label": "Left",
+      "vjoy_button": 12,
+      "grid_row": 11,
+      "grid_col": 9,
+      "grid_row_span": 1,
+      "grid_col_span": 1
+    },
+    {
+      "id": "thrust_right",
+      "type": "momentary",
+      "label": "Right",
+      "vjoy_button": 13,
+      "grid_row": 11,
+      "grid_col": 10,
+      "grid_row_span": 1,
+      "grid_col_span": 1
+    },
+    {
+      "id": "thrust_down",
+      "type": "momentary",
+      "label": "Down",
+      "vjoy_button": 11,
+      "grid_row": 12,
+      "grid_col": 9,
+      "grid_row_span": 1,
+      "grid_col_span": 2
+    },
+    {
+      "id": "boost_honk",
+      "type": "momentary",
+      "label": "Boost / Honk",
+      "vjoy_button": 14,
+      "grid_row": 1,
+      "grid_col": 9,
+      "grid_row_span": 1,
+      "grid_col_span": 2
+    },
+    {
+      "id": "next_page",
+      "type": "momentary",
+      "label": "Next Page",
+      "vjoy_button": 15,
+      "grid_row": 2,
+      "grid_col": 9,
+      "grid_row_span": 1,
+      "grid_col_span": 2
+    },
+    {
+      "id": "prev_page",
+      "type": "momentary",
+      "label": "Prev Page",
+      "vjoy_button": 16,
+      "grid_row": 3,
+      "grid_col": 9,
+      "grid_row_span": 1,
+      "grid_col_span": 2
+    },
+    {
+      "id": "system_map",
+      "type": "momentary",
+      "label": "System Map",
+      "vjoy_button": 17,
+      "grid_row": 4,
+      "grid_col": 9,
+      "grid_row_span": 1,
+      "grid_col_span": 2
+    },
+    {
+      "id": "supercruise",
+      "type": "toggle",
+      "label": "Supercruise",
+      "vjoy_button": 18,
+      "feedback": "supercruise",
+      "grid_row": 5,
+      "grid_col": 9,
+      "grid_row_span": 1,
+      "grid_col_span": 2
+    },
+    {
+      "id": "hyperspace",
+      "type": "momentary",
+      "label": "Hyperspace",
+      "vjoy_button": 19,
+      "grid_row": 6,
+      "grid_col": 9,
+      "grid_row_span": 1,
+      "grid_col_span": 2
+    },
+    {
+      "id": "heatsink",
+      "type": "momentary",
+      "label": "Heatsink",
+      "vjoy_button": 20,
+      "grid_row": 7,
+      "grid_col": 9,
+      "grid_row_span": 1,
+      "grid_col_span": 2
+    },
+    {
+      "id": "next_fire_group",
+      "type": "momentary",
+      "label": "Next Fire Grp",
+      "vjoy_button": 21,
+      "grid_row": 8,
+      "grid_col": 9,
+      "grid_row_span": 1,
+      "grid_col_span": 2
+    },
+    {
+      "id": "prev_fire_group",
+      "type": "momentary",
+      "label": "Prev Fire Grp",
+      "vjoy_button": 22,
+      "grid_row": 9,
+      "grid_col": 9,
+      "grid_row_span": 1,
+      "grid_col_span": 2
+    },
+    {
+      "id": "enter_fss",
+      "type": "momentary",
+      "label": "Enter FSS",
+      "vjoy_button": 23,
+      "grid_row": 10,
+      "grid_col": 3,
+      "grid_row_span": 1,
+      "grid_col_span": 2
+    },
+    {
+      "id": "next_jump_dest",
+      "type": "momentary",
+      "label": "Next Jump",
+      "vjoy_button": 24,
+      "grid_row": 10,
+      "grid_col": 5,
+      "grid_row_span": 1,
+      "grid_col_span": 2
+    },
+    {
+      "id": "reverse_75",
+      "type": "momentary",
+      "label": "75% Reverse",
+      "vjoy_button": 25,
+      "grid_row": 10,
+      "grid_col": 7,
+      "grid_row_span": 1,
+      "grid_col_span": 2
+    },
+    {
+      "id": "next_panel",
+      "type": "momentary",
+      "label": "Next Panel",
+      "vjoy_button": 26,
+      "grid_row": 11,
+      "grid_col": 3,
+      "grid_row_span": 1,
+      "grid_col_span": 2
+    },
+    {
+      "id": "prev_panel",
+      "type": "momentary",
+      "label": "Prev Panel",
+      "vjoy_button": 27,
+      "grid_row": 11,
+      "grid_col": 5,
+      "grid_row_span": 1,
+      "grid_col_span": 2
+    }
+  ]
+}

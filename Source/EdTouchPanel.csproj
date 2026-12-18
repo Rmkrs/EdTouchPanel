@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <RootNamespace>EdTouchPanel</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Only config.example.json is ever managed by the build - config.json
+         itself is created once at first run (see Program.cs) and is never
+         touched by a build again, so a new build/update can never overwrite
+         your own layout and bindings. -->
+    <None Include="config.example.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

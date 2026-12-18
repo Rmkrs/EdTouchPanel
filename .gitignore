@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+.idea/
+node_modules/
+publish/
+*.user
+*.suo
+appsettings.Production.json
+appsettings.Local.json
+.env

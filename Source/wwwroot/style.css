@@ -1,0 +1,514 @@
+:root {
+  --bg: #0a0e14;
+  --panel: #121826;
+  --panel-border: #253147;
+  --text: #dfe8f5;
+  --text-dim: #7688a3;
+  --accent: #ff7a1a;
+  --accent-dim: #7a3d10;
+  --active: #35d07f;
+  --active-dim: #123321;
+  --danger: #ff4d4d;
+  --section-border: #3a6ea8;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+
+html, body {
+  margin: 0; padding: 0; width: 100%;
+  /* 100vh on a phone/tablet browser measures the viewport as if the
+     address bar were hidden, not what's actually on screen right now -
+     dvh ("dynamic viewport height") tracks the real visible area instead,
+     shrinking/growing as the browser's own chrome shows or hides. Keep
+     the vh line first as a fallback for anything too old to know dvh -
+     an unsupported value is just ignored, so modern browsers use the
+     dvh line below it and older ones silently keep the vh one. */
+  height: 100vh;
+  height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.conn-banner {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: var(--danger); color: #200; text-align: center;
+  font-weight: 700; padding: 6px; font-size: 14px;
+}
+
+/* Every control is placed on this one grid via an explicit
+   grid-row/grid-column (set inline, per control, from grid_row/grid_col/
+   grid_row_span/grid_col_span in config.json) - there's no separate
+   "column" or "dpad corner" layout any more. --grid-rows/--grid-cols are
+   set from config by app.js. */
+.panel-root {
+  display: grid;
+  grid-template-rows: repeat(var(--grid-rows, 12), 1fr);
+  grid-template-columns: repeat(var(--grid-cols, 10), 1fr);
+  gap: 8px;
+  height: 100vh; /* fallback, see html/body above */
+  height: 100dvh;
+  padding: 12px;
+}
+
+/* ---- throttle (an "axis" slider - see ControlDef.Orientation/LabelPosition
+   and buildAxisSlider in app.js) ----
+   .throttle-vertical/.throttle-horizontal pick flex-direction (and which
+   pointer axis a drag reads, in app.js); .throttle-label-end reorders the
+   Label and % readout via flex `order` alone, so the track - always the
+   middle child in the DOM - never has to physically move, and neither does
+   anything Edit mode appends onto the label/pct elements. `gap` (not
+   per-element margins) spaces whichever two elements end up adjacent, so
+   the same three rules correctly handle all four orientation × label-
+   position combinations without their own special-casing. ---- */
+.throttle-wrap {
+  position: relative; /* anchors a .bind-badge, see below */
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  gap: 10px;
+  padding: 14px 10px;
+  width: 100%; height: 100%; min-width: 0; min-height: 0;
+}
+.throttle-vertical { flex-direction: column; }
+.throttle-horizontal { flex-direction: row; padding: 10px 14px; }
+
+.throttle-label-end .throttle-pct { order: -1; }
+.throttle-label-end .throttle-label { order: 1; }
+
+.throttle-label {
+  font-size: 13px; color: var(--text-dim); letter-spacing: 0.05em;
+  text-transform: uppercase; flex: 0 0 auto; text-align: center;
+}
+.throttle-track {
+  position: relative;
+  flex: 1;
+  background: #060a10;
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.throttle-vertical .throttle-track { width: 100%; max-width: 72px; }
+.throttle-horizontal .throttle-track { height: 100%; max-height: 72px; }
+
+.throttle-fill {
+  position: absolute;
+  transition: height 60ms linear, width 60ms linear;
+}
+.throttle-vertical .throttle-fill {
+  left: 0; right: 0; bottom: 0;
+  background: linear-gradient(180deg, var(--accent), var(--accent-dim));
+}
+.throttle-horizontal .throttle-fill {
+  top: 0; bottom: 0; left: 0;
+  background: linear-gradient(90deg, var(--accent-dim), var(--accent));
+}
+
+.throttle-pct { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; flex: 0 0 auto; }
+
+/* ---- toggle ---- */
+.toggle-btn {
+  position: relative; /* anchors a .bind-badge, see below */
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+  width: 100%; height: 100%; min-width: 0; min-height: 0;
+  display: flex; align-items: center; justify-content: center;
+  text-align: center;
+  padding: 8px;
+  transition: background 80ms, border-color 80ms, color 80ms;
+}
+.toggle-btn.active {
+  background: var(--active-dim);
+  border-color: var(--active);
+  color: var(--active);
+}
+.toggle-btn:active { transform: scale(0.97); }
+
+/* ---- momentary (held-while-touched) ---- */
+.momentary-btn {
+  position: relative; /* anchors a .bind-badge, see below */
+  background: #182235;
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+  width: 100%; height: 100%; min-width: 0; min-height: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.momentary-btn.held { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+
+/* ---- per-control badge for the live bindings-check overlay (main view) ---- */
+.bind-badge {
+  position: absolute; top: -6px; right: -6px; z-index: 5;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+  border: 2px solid var(--bg);
+  pointer-events: none; /* never intercepts the tap meant for the control under it */
+}
+.bind-badge.ok { background: var(--active); color: #04150c; }
+.bind-badge.err { background: var(--danger); color: #200; }
+
+/* ---- per-control pencil badge for Edit mode (main view) - top-left, so
+   it can't ever collide with the resize handle Edit mode also shows in the
+   bottom-right corner of the same control. Unlike .bind-badge, this one has
+   to be tappable, so it isn't pointer-events:none - its own handler stops
+   the tap from also reaching the control underneath it. ---- */
+.edit-pencil-badge {
+  position: absolute; top: -6px; left: -6px; z-index: 9; /* above .placement-overlay (8) - both show together in Edit mode now, same as .resize-handle */
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: var(--panel);
+  border: 2px solid var(--accent);
+  color: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+}
+.edit-pencil-badge:active { transform: scale(0.92); }
+
+/* ---- placement/resize overlay (main view) - a transparent full-cover
+   drag layer per control, plus a small resize grip in its corner. Sits on
+   top of everything else in that control (including the pencil badge above -
+   Edit mode shows both at once now, in different corners so neither
+   overlaps - and the bind-check badge, since bind-check mode and Edit mode
+   are still mutually exclusive, see app.js), so it alone receives every
+   pointer event on the control body while it's on. ---- */
+.placement-overlay {
+  position: absolute; inset: 0; z-index: 8;
+  cursor: grab;
+  border-radius: inherit;
+  border: 2px dashed transparent;
+}
+.placement-overlay.invalid { border-color: var(--danger); }
+.placement-overlay:active, .placement-overlay.dragging { cursor: grabbing; }
+.resize-handle {
+  position: absolute; bottom: -6px; right: -6px; z-index: 9;
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: var(--panel);
+  border: 2px solid var(--active);
+  color: var(--active);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  cursor: nwse-resize;
+}
+
+/* ---- main-view toggle buttons (shared icon style) ---- */
+.edit-toggle {
+  position: fixed; top: 8px; right: 8px; z-index: 50;
+  width: 34px; height: 34px;
+  background: rgba(18, 24, 38, 0.7);
+  border: 1px solid var(--panel-border);
+  border-radius: 50%;
+  color: var(--text-dim);
+  font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+}
+.edit-toggle:active { transform: scale(0.94); }
+
+/* ---- Edit mode's one toggle button (also covers what used to be the
+   separate "check bindings" toggle - see .bind-badge below for the
+   per-control markers it turns on). ---- */
+.edit-mode-toggle {
+  font-size: 15px;
+}
+.edit-mode-toggle.active {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+/* Anchored to the bottom instead of alongside the toggle/toolbar up top -
+   the toolbar already lives at top:46px;right:8px, and this note's length
+   varies (a bindings-folder-not-found message, a slider-axis caveat, ...),
+   so pinning it to the bottom keeps it from ever fighting the toolbar for
+   the same spot. */
+.bind-overlay-note {
+  position: fixed; bottom: 8px; right: 8px; z-index: 50;
+  max-width: min(70vw, 320px);
+  background: rgba(18, 24, 38, 0.9);
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  color: var(--text-dim);
+  text-align: right;
+}
+
+/* ---- Edit mode toolbar (main view) - "+ Add Control" and "Grid Size",
+   shown only while Edit mode is on. Same display-on-:not([hidden])
+   technique as the overlays below: a plain "display: flex" on the base
+   class would out-cascade the browser's own "[hidden] { display: none }"
+   rule and leave this permanently visible. ---- */
+.edit-mode-toolbar {
+  position: fixed; top: 46px; right: 8px; z-index: 50;
+  gap: 6px;
+}
+.edit-mode-toolbar:not([hidden]) { display: flex; }
+.edit-mode-toolbar .edit-btn { font-size: 12px; padding: 6px 10px; }
+
+.edit-btn {
+  background: #182235;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 13px;
+  padding: 8px 12px;
+}
+.edit-btn:active { transform: scale(0.96); }
+.edit-btn-danger { color: var(--danger); border-color: var(--danger); }
+.edit-btn-primary { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+.edit-btn-secondary { color: var(--text-dim); }
+
+/* ---- control add/edit form ---- */
+.control-form-overlay {
+  position: fixed; inset: 0; z-index: 70;
+  background: rgba(0,0,0,0.6);
+  align-items: center; justify-content: center;
+  padding: 20px;
+}
+.control-form-overlay:not([hidden]) { display: flex; }
+.control-form {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 14px;
+  padding: 18px;
+  width: 100%; max-width: 420px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.control-form h3 { margin: 0 0 12px; font-size: 16px; }
+.control-form label {
+  display: block; font-size: 12px; color: var(--text-dim);
+  text-transform: uppercase; letter-spacing: 0.04em;
+  margin: 12px 0 4px;
+}
+.control-form input[type="text"],
+.control-form input[type="number"],
+.control-form select {
+  width: 100%; box-sizing: border-box;
+  background: #060a10; color: var(--text);
+  border: 1px solid var(--panel-border); border-radius: 8px;
+  padding: 9px 10px; font-size: 14px;
+}
+.control-form .checkbox-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.control-form .checkbox-row input { width: auto; }
+.control-form .checkbox-row label { margin: 0; text-transform: none; letter-spacing: normal; font-size: 14px; color: var(--text); }
+.control-form .form-error { color: var(--danger); font-size: 13px; margin-top: 10px; min-height: 1em; }
+.control-form .form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+/* Helper tip under a Label input - either the "how to use {field_name}"
+   how-to, or a live preview of what a template label renders as right now
+   (see "template labels" in app.js). Dim/muted like a form label's color,
+   but normal case/spacing since it's prose, not a field name. */
+.control-form .field-hint { color: var(--text-dim); font-size: 12px; margin-top: 4px; line-height: 1.4; }
+
+/* ---- readout tile - a read-only display of one live game-data field (see
+   app.js's DATA_FIELDS). Deliberately styled like .throttle-wrap (a plain
+   panel box, not a button) since there's nothing to tap here at all - no
+   :active state, no pointer affordance. ---- */
+.readout-tile {
+  position: relative; /* anchors a .bind-badge/.edit-pencil-badge, see above */
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 100%; height: 100%; min-width: 0; min-height: 0;
+  padding: 8px;
+}
+.readout-label {
+  font-size: 12px; color: var(--text-dim); margin-bottom: 6px;
+  letter-spacing: 0.04em; text-transform: uppercase; text-align: center;
+}
+.readout-value {
+  font-size: 20px; font-weight: 700; color: var(--text);
+  font-variant-numeric: tabular-nums; text-align: center;
+}
+
+/* ---- alert banner - blank/dim most of the time, lights up red with its
+   label the instant its own when_field/when_value condition matches (see
+   buildAlert in app.js) - e.g. "IN DANGER" while in_danger is true. Same
+   panel-box footprint as .readout-tile even while inactive, so it doesn't
+   leave a hole in the layout or shift anything else around the moment it
+   lights up - only its own background/border/text change. Deliberately a
+   background flash rather than a hidden/visible toggle (display:none),
+   for exactly that reason. Edit mode still needs it visibly present and
+   selectable even while inactive, which a fully-transparent tile wouldn't
+   be. ---- */
+.alert-tile {
+  position: relative; /* anchors a .bind-badge/.edit-pencil-badge, see above */
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; height: 100%; min-width: 0; min-height: 0;
+  padding: 8px;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.alert-tile .alert-text {
+  font-size: 15px; font-weight: 700; color: var(--text-dim);
+  text-align: center; letter-spacing: 0.03em;
+  opacity: 0.35; /* legible enough in Edit mode to place/re-label it, faint the rest of the time */
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+.alert-tile.active {
+  background: var(--danger);
+  border-color: var(--danger);
+  animation: alert-pulse 1s ease-in-out infinite;
+}
+.alert-tile.active .alert-text {
+  color: #1a0505;
+  opacity: 1;
+}
+@keyframes alert-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 77, 77, 0.55); }
+  50% { box-shadow: 0 0 0 8px rgba(255, 77, 77, 0); }
+}
+
+/* ---- body intel list - the current system's worth-mapping planets (see
+   BodyIntelTracker.cs / buildBodyList in app.js), sorted alphabetically
+   with a green check for ones already DSS-mapped. Same panel-box family as
+   .readout-tile/.section-box, but its content is a scrollable list rather
+   than a single value or a nested grid - and unlike a section it isn't a
+   layout device, so it never has member controls of its own. ---- */
+.body-list-tile {
+  position: relative; /* anchors a .edit-pencil-badge/.placement-overlay, see above */
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  width: 100%; height: 100%; min-width: 0; min-height: 0;
+  padding: 8px;
+}
+.body-list-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  flex: 0 0 auto;
+  margin-bottom: 6px;
+}
+.body-list-title {
+  font-size: 12px; color: var(--text-dim);
+  letter-spacing: 0.04em; text-transform: uppercase;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+/* A normal play-time action (tap after selling exploration data at a
+   station), not an Edit-mode-only thing - so it sits right on the panel,
+   styled quietly like a secondary form button rather than a game control. */
+.body-list-reset {
+  flex: 0 0 auto;
+  background: none;
+  border: 1px solid var(--panel-border);
+  color: var(--text-dim);
+  border-radius: 6px;
+  font-size: 11px;
+  padding: 3px 8px;
+}
+.body-list-reset:active { background: #182235; }
+.body-list-rows {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.body-list-row {
+  display: flex; align-items: baseline; gap: 6px;
+  font-size: 13px; color: var(--text);
+  padding: 2px 0;
+}
+.body-list-check {
+  flex: 0 0 16px;
+  color: var(--active);
+  font-weight: 700;
+  text-align: center;
+}
+.body-list-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Mapped rows fade rather than disappear - the whole point is not having to
+   keep looking for the ones you haven't done yet, which means the done
+   ones need to visually recede, not vanish (you may still want to confirm
+   one's actually checked off). */
+.body-list-row.mapped .body-list-name { color: var(--text-dim); }
+.body-list-reason { flex: 0 0 auto; font-size: 11px; color: var(--text-dim); }
+.body-list-empty { color: var(--text-dim); font-size: 13px; text-align: center; padding: 12px 4px; }
+
+/* ---- section box - a titled container placed on the overall grid exactly
+   like a control (see buildSectionBox in app.js), with its own nested CSS
+   grid inside (.section-inner) for member controls to sit on using their
+   own section-relative grid_row/grid_col. Deliberately no overflow:hidden
+   here - that would clip the edit-pencil-badge/resize-handle Edit mode
+   floats just outside its corners, same as every other control. ---- */
+.section-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 2px solid var(--section-border);
+  border-radius: 12px;
+  background: rgba(58, 110, 168, 0.06);
+  min-width: 0;
+  min-height: 0;
+}
+.section-title {
+  position: relative; /* anchors the title-bar-only move overlay in Edit mode, see app.js */
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--section-border);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  padding: 3px 8px;
+  border-bottom: 1px solid var(--panel-border);
+}
+/* Deliberately much tighter than .panel-root's own gap/padding (8px/12px) -
+   those are barely noticeable spread across a whole screen's worth of
+   rows/cols, but a section is a much smaller box with far fewer rows/cols,
+   so the SAME fixed pixels eat a far bigger share of each cell here (and
+   more so the smaller the section gets - shrinking a section keeps the
+   title bar and this padding/gap at the same fixed size while the box
+   itself gets smaller, so they consume a growing fraction of it, squeezing
+   member controls harder than the row/col count alone would suggest).
+   This can't be reduced to literally zero without the title bar taking up
+   no space at all - keeping it small is what keeps that effect minor
+   rather than eliminating it outright. */
+.section-inner {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-rows: repeat(var(--section-rows, 1), 1fr);
+  grid-template-columns: repeat(var(--section-cols, 1), 1fr);
+  gap: 4px;
+  padding: 3px;
+  min-width: 0;
+  min-height: 0;
+}
+/* Shown while dragging a control over this section - a purely visual "this
+   is where it'll land" cue, independent of whether the drop actually turns
+   out to be valid once you let go (see switchDragContainer in app.js). */
+.section-box.drop-hover {
+  border-color: var(--active);
+  background: rgba(53, 208, 127, 0.12);
+}
+
+/* ---- axis preset button - a plain tap button styled like .toggle-btn but
+   with its own accent color, so it reads as "sets something" rather than
+   "toggles something". Deliberately no .active state - see app.js. ---- */
+.axis-preset-btn {
+  border-color: var(--accent-dim);
+  color: var(--accent);
+}
+
+/* ---- "armed" state for fire-on-release toggle/axis-preset buttons - shown
+   while held, before release actually fires the tap. Same accent family as
+   .momentary-btn.held (this is also "you're actively touching it"), kept
+   deliberately distinct from .toggle-btn.active's green, which means
+   something else entirely: confirmed on/off feedback from the game. ---- */
+.toggle-btn.armed {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--accent);
+}
